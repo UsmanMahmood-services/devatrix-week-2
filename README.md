@@ -203,12 +203,4 @@ Redis is only reachable by services on the internal Compose network. It has no `
 - The Redis health check verifies Redis responds to `PING`; the API health check verifies that the API can reach Redis.
 - The `internal: true` network intentionally isolates the services from external networks. Image pulls/builds happen before the containers run.
 
-## Submission checklist
 
-- [ ] Create a **new public** GitHub repository named `devatrix-week-2`.
-- [ ] Push this project (do not commit `.env`).
-- [ ] Run unit tests and Docker integration checks on your machine.
-- [ ] Add your actual test results and sanitized terminal screenshots/logs to the repository.
-- [ ] Submit the public repository URL in the Devatrix portal Classwork section.
-
-**Important:** Do not claim Docker integration tests passed until you have run them locally. Include genuine screenshots or sanitized logs from your own run.
