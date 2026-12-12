@@ -1,0 +1,55 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: visit-counter-api
+    ports:
+      - "${API_PORT:-5000}:5000"
+    environment:
+      PORT: "5000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_DB: "${REDIS_DB:-0}"
+      REDIS_KEY: "${REDIS_KEY:-visit_count}"
+      REDIS_CONNECT_TIMEOUT: "${REDIS_CONNECT_TIMEOUT:-2}"
+      REDIS_SOCKET_TIMEOUT: "${REDIS_SOCKET_TIMEOUT:-2}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - app-private
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4.2-alpine
+    container_name: visit-counter-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-private
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    # Redis intentionally has no published host port.
+
+networks:
+  app-private:
+    driver: bridge
+    internal: true
+
+volumes:
+  redis-data:
+    name: visit-counter-redis-data
